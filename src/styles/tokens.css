@@ -1,0 +1,35 @@
+:root {
+  /* Colour */
+  --bg: #0b0d0c;
+  --surface: #141816;
+  --surface-2: #1a1f1c;
+  --line: #232a26;
+  --text: #edefea;
+  --muted: #8a938d;
+  --faint: #3b443f;
+  --lime: #d4ff3a;
+  --lime-ink: #0b0d0c;
+  --green: #1e3a2b;
+
+  /* Type */
+  --f-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --f-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.8rem);
+  --fs-sm: clamp(0.82rem, 0.78rem + 0.2vw, 0.92rem);
+  --fs-base: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --fs-lg: clamp(1.2rem, 1rem + 0.9vw, 1.65rem);
+  --fs-xl: clamp(1.9rem, 1.2rem + 3.2vw, 4.25rem);
+  --fs-2xl: clamp(3.25rem, 1.5rem + 8vw, 10rem);
+
+  /* Space and shape */
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+  --section: clamp(6rem, 14vw, 12rem);
+  --radius: clamp(1rem, 1.5vw, 1.5rem);
+  --max: 1600px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.83, 0, 0.17, 1);
+}
