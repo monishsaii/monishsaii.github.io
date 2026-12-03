@@ -21,7 +21,7 @@ function htmlPartials() {
   };
 }
 
-const projectPages = ['appresearch', 'mystuff', 'postgres-assistant', 'pdf-outline'];
+const projectPages = ['appresearch', 'research-paper-intelligence', 'mystuff', 'postgres-assistant'];
 
 export default defineConfig({
   base: '/',

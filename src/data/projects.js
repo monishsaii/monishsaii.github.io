@@ -1,5 +1,6 @@
 // Single source of truth for project cards and detail pages.
 // Every figure and claim here comes from d:\RESUME\project_inventory.md ([I] items only)
+// or a verified audit of the project repo (research-paper-intelligence: evaluation/results/benchmark.json)
 // and follows the "claims to avoid" list in master_profile.md §5.
 
 export const projects = [
@@ -54,14 +55,55 @@ export const projects = [
     ],
   },
   {
-    slug: 'mystuff',
+    slug: 'research-paper-intelligence',
     index: '02',
+    title: 'Research Paper Intelligence',
+    tagline: 'Local RAG that answers from research papers, with citations',
+    date: 'Nov – Dec 2026',
+    type: 'RAG · Retrieval evaluation',
+    stack: ['Python', 'FastAPI', 'Qdrant', 'Sentence-Transformers', 'BM25', 'Ollama (Qwen2.5-7B)', 'Redis', 'PyMuPDF', 'Docker Compose'],
+    metric: { value: '0.51→0.90', label: 'MRR, dense-only to hybrid + rerank' },
+    links: [{ label: 'Repo', href: 'https://github.com/monishsaii/research-paper-intelligence' }],
+    problem:
+      'Asking an LLM about a research paper is easy; trusting the answer is not. I wanted a system that runs fully on my machine, answers only from the paper, cites the exact passages it used, and says "no evidence" when the paper does not contain the answer. Then I needed numbers to show which retrieval design actually finds the right passages.',
+    stats: [
+      { value: '0.50→0.78', label: 'Recall@5, dense-only to hybrid + rerank (31-question benchmark)' },
+      { value: '0.41→0.79', label: 'nDCG@5 over the same benchmark' },
+      { value: '29/31', label: 'questions with a relevant chunk in the top 5, up from 22/31' },
+      { value: '35/35', label: 'answer-or-abstain decisions on a self-built set (31 answerable, 4 not); accuracy depends on how the test questions are framed' },
+    ],
+    flowTitle: 'Find it twice, rank it once, cite it or decline',
+    flow: [
+      { name: 'Ingest', text: 'PyMuPDF text with page numbers; 200-token chunks with 40-token overlap; title, authors and abstract kept only if they appear verbatim on page 1.', stat: 'PyMuPDF' },
+      { name: 'Index', text: 'MiniLM embeddings in Qdrant (cosine) plus a BM25 index with stemming and stopwords; deterministic point IDs so re-indexing is idempotent.', stat: 'Dense + BM25' },
+      { name: 'Retrieve', text: 'Dense and keyword candidates fused with Reciprocal Rank Fusion (k = 60).', stat: 'RRF' },
+      { name: 'Rerank', text: 'A cross-encoder rescores the union of both candidate lists and keeps the top 5; a relevance cutoff drops weak matches.', stat: 'Top 5' },
+      { name: 'Generate', text: 'Ollama (Qwen2.5-7B) answers in schema-constrained JSON within a 2,500-token context budget, citing [S1]…[S5].', stat: 'Local LLM' },
+      { name: 'Validate', text: 'Any citation to a passage that was not retrieved rejects the answer; with no relevant evidence the status is no_evidence.', stat: 'Cite or decline' },
+      { name: 'Serve', text: 'Async FastAPI /api/ask with Redis caching (SHA-256 keys) that fails open, and a bounded concurrency limit.', stat: 'FastAPI' },
+    ],
+    built: [
+      'Built a fully local retrieval-augmented generation pipeline over research-paper PDFs: ingestion, token-aware chunking, metadata extraction, dual indexing, retrieval, reranking and cited generation.',
+      'Implemented hybrid retrieval (dense embeddings + BM25 fused with Reciprocal Rank Fusion) and a cross-encoder reranker, raising Recall@5 from 0.50 to 0.78, MRR from 0.51 to 0.90 and nDCG@5 from 0.41 to 0.79 over dense-only search.',
+      'Built the evaluation harness: a 35-question hand-labelled golden set with graded relevance, and Precision, Recall, MRR, nDCG, hit rate and latency for each retrieval mode.',
+      'Made answers citation-grounded: structured JSON output, inline [S#] citations checked against the retrieved chunks, and a relevance cutoff so off-topic questions return "no evidence" instead of top-k noise. It scored 35/35 on a self-built answer-or-abstain set; that score depends on how the test questions are framed.',
+      'Served the pipeline through an async FastAPI endpoint with Redis response caching that keeps working if Redis is down, and ran Qdrant and Redis with Docker Compose.',
+    ],
+    next: [
+      'Grow the benchmark beyond one paper and measure answer faithfulness, not just retrieval.',
+      'Save every evaluation run to a results file and add unit tests and CI.',
+      'Version the cache keys so re-indexing invalidates stale answers.',
+    ],
+  },
+  {
+    slug: 'mystuff',
+    index: '03',
     title: 'MyStuff',
     tagline: 'Multi-tenant SaaS backend and REST API',
-    date: 'Sep – Nov 2026',
+    date: 'Oct – Nov 2026',
     type: 'Backend · REST API',
     stack: ['Python', 'Django', 'Django REST Framework', 'drf-spectacular', 'PostgreSQL 17', 'Docker Compose'],
-    metric: { value: '68', label: 'tests passing, including cross-tenant isolation' },
+    metric: { value: '68', label: 'tests, including cross-tenant isolation' },
     links: [{ label: 'Repo', href: 'https://github.com/monishsaii/MyStuff-SaaS' }],
     problem:
       'In a multi-tenant SaaS product, one rule matters more than any feature: an organisation must never see or act on another organisation\'s data. MyStuff is a Django REST API for organisations, role-based memberships, invitations and projects, built so that the database, the service layer and every request all enforce that rule.',
@@ -69,7 +111,7 @@ export const projects = [
       { value: '13', label: 'REST routes: auth, organisations, members, invitations, projects' },
       { value: '4', label: 'roles per organisation: Owner, Admin, Manager, Member' },
       { value: '4', label: 'database constraints: 2 unique + 2 check' },
-      { value: '68', label: 'tests, all passing: services, permissions and API' },
+      { value: '68', label: 'tests across services, permissions and API' },
     ],
     flowTitle: 'Every request proves it belongs',
     flow: [
@@ -97,7 +139,7 @@ export const projects = [
   },
   {
     slug: 'postgres-assistant',
-    index: '03',
+    index: '04',
     title: 'Postgres Assistant',
     tagline: 'Natural-language-to-SQL web app',
     date: 'Nov 2025',
@@ -134,44 +176,6 @@ export const projects = [
       'Add backend tests and harden secret handling.',
     ],
   },
-  {
-    slug: 'pdf-outline',
-    index: '04',
-    title: 'PDF Outline Extractor',
-    tagline: 'Rule-based document structure parser',
-    date: 'Jul 2025',
-    type: 'Document AI · Heuristics',
-    stack: ['Python', 'PyMuPDF', 'Docker'],
-    metric: { value: 'H1–H3', label: 'title and outline extracted as JSON' },
-    links: [{ label: 'Repo', href: 'https://github.com/monishsaii/round1A' }],
-    problem:
-      'PDFs carry their structure only visually: a heading is just bigger, bolder text. This tool recovers the title and an H1–H3 outline from layout alone, offline, with no ML model, so every decision can be explained.',
-    stats: [
-      { value: '6', label: 'heading-numbering patterns' },
-      { value: '14', label: 'section keywords scored' },
-      { value: '3+', label: 'points needed to count as a heading' },
-      { value: '0', label: 'network calls; runs with --network none' },
-    ],
-    flowTitle: 'From pixels to an outline',
-    flow: [
-      { name: 'Extract', text: 'PyMuPDF spans per line: average font size, most common font, bold flag and bounding box.', stat: 'Layout' },
-      { name: 'Baseline', text: 'Find the body-text size so every heading is judged relative to the document itself.', stat: 'Relative size' },
-      { name: 'Score', text: 'Hard filters first, then points for size, bold, numbering, keywords, title case, caps and length.', stat: '≥ 3 points' },
-      { name: 'Classify', text: 'H1, H2 or H3 by numbering depth first, then by size ratio (1.5×, 1.3×, 1.15×).', stat: 'H1–H3' },
-      { name: 'Emit', text: 'Deduplicated, normalised JSON per PDF, keeping non-English text intact.', stat: 'JSON' },
-    ],
-    built: [
-      'Built a batch tool that turns a folder of PDFs into JSON files of the form {title, outline: [{level, text, page}]}, preserving non-English text.',
-      'Developed a heading score from several signals: size relative to the body-text baseline, boldness, 6 numbering patterns, 14 section keywords, casing and length.',
-      'Detected the title from position and size on page 1, with a fallback.',
-      'Packaged it as a Docker image designed to run offline, with per-file error isolation so one broken PDF never stops the batch.',
-    ],
-    next: [
-      'Sort headings in reading order (page, y) instead of by text.',
-      'Use the PDF\'s embedded table of contents when one exists.',
-      'Cluster font sizes instead of using fixed ratios, and add OCR for scanned PDFs.',
-    ],
-  },
 ];
 
 export const headlineNumbers = [
@@ -181,6 +185,6 @@ export const headlineNumbers = [
   { value: '287', label: 'corrections adopted only when their quotes verified' },
   { value: '40→69.2%', label: 'agreement with a blind LLM auditor on held-out TEST data' },
   { value: '.857/.923', label: 'precision / recall on gated-access detection' },
-  { value: '2,558', label: 'cache entries; every run replayable offline' },
-  { value: '68', label: 'tests passing on a multi-tenant Django REST API' },
+  { value: '0.51→0.90', label: 'MRR from hybrid retrieval + reranking over dense-only RAG' },
+  { value: '68', label: 'tests on a multi-tenant Django REST API' },
 ];
